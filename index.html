@@ -1,0 +1,2197 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سکانس | باشگاه سینمای مستقل و اکران نیمه‌شب</title>
+
+    <!-- فونت فارسی وزیرمتن و فونت JetBrains Mono برای کد صندلی، ساعت و سریال بلیط -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Vazirmatn:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        accent: 'var(--accent)',
+                        gold: 'var(--gold)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ==================== ۱. متغیرهای تم (اکران شب / حالت روز) ==================== */
+        :root,
+        [data-theme="dark"] {
+            --bg-page: #111113;
+            --bg-card: #1A1A1E;
+            --bg-card-elevated: #222227;
+            --bg-pill: rgba(26, 26, 30, 0.88);
+            --text-main: #F4F1EA;
+            --text-muted: #9D9991;
+            --border-soft: rgba(244, 241, 234, 0.09);
+            --accent: #E05A47;
+            --accent-hover: #C84B31;
+            --accent-soft: rgba(224, 90, 71, 0.14);
+            --gold: #D4A373;
+            --gold-soft: rgba(212, 163, 115, 0.15);
+            --shadow-soft: 0 24px 60px -16px rgba(0, 0, 0, 0.6);
+            --ticket-paper: #F5F1E8;
+            --ticket-ink: #17171A;
+            --ticket-muted: #6E6A62;
+        }
+
+        [data-theme="light"] {
+            --bg-page: #F5F2EB;
+            --bg-card: #FFFFFF;
+            --bg-card-elevated: #FAF8F3;
+            --bg-pill: rgba(255, 255, 255, 0.9);
+            --text-main: #18181B;
+            --text-muted: #66625B;
+            --border-soft: rgba(24, 24, 27, 0.09);
+            --accent: #C84B31;
+            --accent-hover: #B03D25;
+            --accent-soft: rgba(200, 75, 49, 0.11);
+            --gold: #B08252;
+            --gold-soft: rgba(176, 130, 82, 0.14);
+            --shadow-soft: 0 24px 60px -18px rgba(24, 24, 27, 0.12);
+            --ticket-paper: #18181B;
+            --ticket-ink: #F5F2EB;
+            --ticket-muted: #A19D95;
+        }
+
+        * { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: 'Vazirmatn', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                        color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* کلاس‌های کمکی متصل به متغیرهای تم */
+        .bg-page { background-color: var(--bg-page); }
+        .bg-card { background-color: var(--bg-card); }
+        .bg-elevated { background-color: var(--bg-card-elevated); }
+        .bg-pill { background-color: var(--bg-pill); }
+        .text-main { color: var(--text-main); }
+        .text-muted { color: var(--text-muted); }
+        .border-soft { border-color: var(--border-soft); }
+        .shadow-soft { box-shadow: var(--shadow-soft); }
+        .bg-accent-soft { background-color: var(--accent-soft); }
+        .bg-gold-soft { background-color: var(--gold-soft); }
+
+        /* ==================== ۲. بافت ظریف آنالوگ فیلم ==================== */
+        .film-grain {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 90;
+            opacity: 0.028;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* ==================== ۳. پریلودر سریع و نرم ==================== */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-color: #111113;
+            color: #F4F1EA;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.15rem;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #preloader.is-done {
+            opacity: 0;
+            transform: scale(1.03);
+            pointer-events: none;
+        }
+
+        /* ==================== ۴. انیمیشن‌های نرم و فنری ==================== */
+        .spring-card {
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.35s ease,
+                        box-shadow 0.45s ease,
+                        border-color 0.35s ease;
+        }
+        .spring-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .spring-btn {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.28s ease,
+                        color 0.28s ease,
+                        border-color 0.28s ease,
+                        box-shadow 0.3s ease;
+        }
+        .spring-btn:active {
+            transform: scale(0.95);
+        }
+
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-up.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes soft-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.45; }
+        }
+        .live-dot {
+            animation: soft-pulse 2.2s ease-in-out infinite;
+        }
+
+        /* ==================== ۵. مودال‌ها ==================== */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            transform: translateY(22px) scale(0.96);
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-backdrop.is-open .modal-panel {
+            transform: translateY(0) scale(1);
+        }
+
+        /* پرده سینمای خمیده */
+        .cinema-screen-arc {
+            height: 28px;
+            border-top: 4px solid var(--accent);
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 100%);
+        }
+
+        /* ==================== ۶. بلیط سه‌بعدی با برق کاغذ ==================== */
+        .ticket-stage {
+            perspective: 1000px;
+            touch-action: none;
+        }
+
+        .ticket-3d {
+            background-color: var(--ticket-paper);
+            color: var(--ticket-ink);
+            border-radius: 28px;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.14s ease-out, box-shadow 0.3s ease;
+            box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.5);
+            will-change: transform;
+        }
+
+        .ticket-3d.is-resetting {
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ticket-sheen {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 70%);
+            mix-blend-mode: overlay;
+            z-index: 10;
+        }
+
+        .ticket-notch-l,
+        .ticket-notch-r {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-radius: 9999px;
+            background-color: var(--bg-card);
+            top: 68%;
+            transform: translateY(-50%);
+            z-index: 12;
+        }
+        .ticket-notch-l { left: -14px; }
+        .ticket-notch-r { right: -14px; }
+
+        .ticket-barcode {
+            height: 42px;
+            width: 100%;
+            border-radius: 6px;
+            background: repeating-linear-gradient(
+                90deg,
+                currentColor 0px, currentColor 2px,
+                transparent 2px, transparent 5px,
+                currentColor 5px, currentColor 8px,
+                transparent 8px, transparent 10px,
+                currentColor 10px, currentColor 13px,
+                transparent 13px, transparent 16px,
+                currentColor 16px, currentColor 17px,
+                transparent 17px, transparent 21px,
+                currentColor 21px, currentColor 25px,
+                transparent 25px, transparent 29px
+            );
+            opacity: 0.85;
+        }
+
+        /* انیمیشن شافل Mood Picker */
+        .mood-shuffling {
+            animation: mood-pulse 0.16s ease-in-out infinite alternate;
+        }
+        @keyframes mood-pulse {
+            from { transform: scale(0.985); opacity: 0.82; }
+            to { transform: scale(1.01); opacity: 1; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-page); }
+        ::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 9999px; }
+    </style>
+</head>
+<body class="selection:bg-[var(--accent)] selection:text-white">
+
+    <!-- بافت بسیار ظریف آنالوگ فیلم -->
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <!-- ==================== ۱. پریلودر سریع و سینمایی ==================== -->
+    <div id="preloader" role="status" aria-label="در حال بارگذاری سکانس">
+        <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-[#E05A47] live-dot"></span>
+            <span class="text-3xl font-black tracking-tight">سکانس</span>
+        </div>
+        <div class="w-36 h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="preloader-bar" class="h-full bg-[#E05A47] rounded-full w-0 transition-all duration-150"></div>
+        </div>
+        <span class="font-mono text-[11px] text-[#9D9991] tracking-widest" dir="ltr">SEKANS • MIDNIGHT CLUB</span>
+    </div>
+
+    <!-- ==================== ۲. نوار ناوبری شناور کپسولی ==================== -->
+    <div class="fixed top-4 sm:top-5 inset-x-0 z-40 px-3 sm:px-5 pointer-events-none">
+        <header class="max-w-5xl mx-auto pointer-events-auto bg-pill backdrop-blur-md border border-soft rounded-full px-3 sm:px-4 py-2 sm:py-2.5 shadow-soft flex items-center justify-between gap-2">
+            <!-- لوگو -->
+            <a href="#top" onclick="SFX.playTap()" class="flex items-center gap-2.5 pr-2 shrink-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-accent live-dot"></span>
+                <span class="text-lg sm:text-xl font-black tracking-tight text-main">سکانس</span>
+                <span class="hidden sm:inline-block font-mono text-[10px] text-muted tracking-widest" dir="ltr">SEKANS</span>
+            </a>
+
+            <!-- لینک‌های اصلی دسکتاپ -->
+            <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-muted">
+                <a href="#lineup" onclick="SFX.playTap()" class="px-4 py-2 rounded-full hover:text-main hover:bg-elevated transition-colors">برنامه اکران</a>
+                <a href="#mood-picker" onclick="SFX.playTap()" class="px-4 py-2 rounded-full hover:text-main hover:bg-elevated transition-colors">پیشنهاد امشب</a>
+                <a href="#about" onclick="SFX.playTap()" class="px-4 py-2 rounded-full hover:text-main hover:bg-elevated transition-colors">درباره کلاب</a>
+            </nav>
+
+            <!-- دکمه‌های ابزار: صدا، تم، بلیط‌های من -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- دکمه صدا -->
+                <button id="sound-toggle" type="button" aria-label="تغییر وضعیت صدا" title="صدای رابط کاربری"
+                    class="spring-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-soft bg-card text-main hover:border-[var(--accent)] flex items-center justify-center cursor-pointer">
+                    <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                    </svg>
+                    <svg id="icon-sound-off" class="w-4 h-4 hidden text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                    </svg>
+                </button>
+
+                <!-- دکمه تغییر تم -->
+                <button id="theme-toggle" type="button" aria-label="تغییر تم" title="اکران شب / حالت روز"
+                    class="spring-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-soft bg-card text-main hover:border-[var(--accent)] flex items-center justify-center cursor-pointer">
+                    <svg id="icon-sun" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                    </svg>
+                    <svg id="icon-moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                    </svg>
+                </button>
+
+                <!-- دکمه بلیط‌های من با بج زنده -->
+                <button type="button" onclick="openMyTicketsDrawer()"
+                    class="spring-btn relative flex items-center gap-2 rounded-full bg-accent text-white text-xs sm:text-sm font-bold px-3.5 sm:px-4 py-2 sm:py-2.5 hover:bg-[var(--accent-hover)] cursor-pointer">
+                    <span>بلیط‌های من</span>
+                    <span id="tickets-badge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-black/25 text-white font-mono text-[11px] font-bold flex items-center justify-center">۰</span>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <main id="top" class="pt-28 sm:pt-36">
+        <!-- ==================== ۳. بخش هیرو ==================== -->
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <!-- ستون متن -->
+                <div class="lg:col-span-7 space-y-6 reveal-up">
+                    <div class="inline-flex items-center gap-2.5 rounded-full bg-card border border-soft px-4 py-2 text-xs font-medium text-muted">
+                        <span class="w-2 h-2 rounded-full bg-accent live-dot"></span>
+                        <span>باشگاه سینمای مستقل تهران • اکران‌های ۳۵ میلی‌متری و مرمت‌شده</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-6xl xl:text-[66px] font-black leading-[1.15] tracking-tight text-main">
+                        سینما، وقتی
+                        <br>
+                        شهر <span class="text-accent">آرام می‌گیرد.</span>
+                    </h1>
+
+                    <p class="text-muted text-base sm:text-lg leading-relaxed max-w-xl">
+                        هر شب در تهران، بعد از شلوغی شهر؛ شش فیلم ماندگار تاریخ سینما با کیفیت مرمت‌شده، صدای فراگیر، بوفه نیمه‌شب و بدون هیچ موبایل روشنی در سالن.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                        <a href="#lineup" onclick="SFX.playTap()"
+                           class="spring-btn inline-flex items-center gap-2.5 rounded-full bg-accent text-white text-sm sm:text-base font-bold px-7 py-4 hover:bg-[var(--accent-hover)] shadow-lg shadow-[var(--accent)]/20">
+                            <span>برنامه اکران امشب</span>
+                            <span>↓</span>
+                        </a>
+                        <a href="#mood-picker" onclick="SFX.playTap()"
+                           class="spring-btn inline-flex items-center gap-2 rounded-full bg-card border border-soft text-main text-sm sm:text-base font-semibold px-6 py-4 hover:border-[var(--accent)]">
+                            <span>پیشنهاد شانسی امشب</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- کارت اکران ویژه امشب -->
+                <div class="lg:col-span-5 reveal-up" style="transition-delay: 0.1s;">
+                    <div onclick="openDossierModal('in-the-mood')"
+                         class="spring-card group relative rounded-[32px] overflow-hidden bg-card border border-soft shadow-soft cursor-pointer">
+                        <div class="aspect-[4/5] w-full overflow-hidden bg-gradient-to-br from-[#3A1E1A] via-[#1E1718] to-[#111113]">
+                            <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=1000&q=85"
+                                 onerror="this.style.display='none';"
+                                 alt="اکران ویژه امشب سکانس"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                        </div>
+                        <div class="absolute top-4 right-4 left-4 flex items-center justify-between">
+                            <span class="rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-semibold px-3.5 py-1.5">
+                                اکران ویژه امشب
+                            </span>
+                            <span class="rounded-full bg-accent text-white font-mono text-[11px] font-bold px-3 py-1.5" dir="ltr">
+                                23:30
+                            </span>
+                        </div>
+                        <div class="absolute inset-x-3 bottom-3 rounded-[24px] bg-black/75 backdrop-blur-md p-4 sm:p-5 text-white border border-white/10">
+                            <div class="flex items-end justify-between gap-3">
+                                <div>
+                                    <p class="text-[11px] text-white/75 mb-1">وونگ کار-وای • ۲۰۰۰ • امتیاز کلاب ۹.۴</p>
+                                    <h2 class="text-xl sm:text-2xl font-black">در حال و هوای عشق</h2>
+                                </div>
+                                <span class="shrink-0 w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                                    ←
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ۴. بخش «پیشنهاد شانسی امشب» (Mood Picker) ==================== -->
+        <section id="mood-picker" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14">
+            <div class="rounded-[32px] bg-card border border-soft p-6 sm:p-10 shadow-soft reveal-up">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- انتخابگر حال‌وهوا -->
+                    <div class="lg:col-span-6 space-y-5">
+                        <span class="inline-block rounded-full bg-accent-soft text-accent text-xs font-bold px-3.5 py-1.5">
+                            پیشنهاد شانسی امشب
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-main leading-tight">
+                            امشب حال‌وهوات چطوریه؟
+                        </h2>
+                        <p class="text-sm text-muted leading-relaxed">
+                            حس‌وحال امشبت رو انتخاب کن یا بسپر به شانس؛ سکانس فیلمی رو بهت پیشنهاد میده که دقیقاً برای این ساعت از شب ساخته شده.
+                        </p>
+
+                        <!-- چیپ‌های کپسولی حال‌وهوا -->
+                        <div class="flex flex-wrap gap-2.5 pt-1">
+                            <button type="button" onclick="pickMood('mind')" data-mood="mind"
+                                class="mood-chip spring-btn rounded-full bg-page border border-soft px-4 py-2.5 text-xs sm:text-sm font-semibold text-main hover:border-[var(--accent)] cursor-pointer">
+                                🧠 مغزت سوت بکشه
+                            </button>
+                            <button type="button" onclick="pickMood('calm')" data-mood="calm"
+                                class="mood-chip spring-btn rounded-full bg-page border border-soft px-4 py-2.5 text-xs sm:text-sm font-semibold text-main hover:border-[var(--accent)] cursor-pointer">
+                                🌧️ آروم و بارونی
+                            </button>
+                            <button type="button" onclick="pickMood('adrenaline')" data-mood="adrenaline"
+                                class="mood-chip spring-btn rounded-full bg-page border border-soft px-4 py-2.5 text-xs sm:text-sm font-semibold text-main hover:border-[var(--accent)] cursor-pointer">
+                                ⚡ آدرنالین خالص
+                            </button>
+                            <button type="button" onclick="pickMood('classic')" data-mood="classic"
+                                class="mood-chip spring-btn rounded-full bg-page border border-soft px-4 py-2.5 text-xs sm:text-sm font-semibold text-main hover:border-[var(--accent)] cursor-pointer">
+                                🎞️ نوستالژیک و عمیق
+                            </button>
+                        </div>
+
+                        <div class="pt-1">
+                            <button type="button" onclick="pickMood('random')"
+                                class="spring-btn inline-flex items-center gap-2 rounded-full bg-accent text-white text-xs sm:text-sm font-bold px-6 py-3 hover:bg-[var(--accent-hover)] cursor-pointer">
+                                <span>🎲 شانسی برام انتخاب کن</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- کارت نتیجه پیشنهاد -->
+                    <div class="lg:col-span-6">
+                        <div id="mood-result-card" class="rounded-[26px] bg-page border border-soft p-5 sm:p-6 min-h-[250px] flex flex-col justify-center transition-all">
+                            <div id="mood-placeholder" class="text-center py-6 space-y-3">
+                                <div class="w-14 h-14 mx-auto rounded-full bg-accent-soft text-accent flex items-center justify-center text-2xl">
+                                    🎬
+                                </div>
+                                <h3 class="text-base sm:text-lg font-bold text-main">منتظر انتخاب حال‌وهوای تو...</h3>
+                                <p class="text-xs text-muted max-w-xs mx-auto">یکی از گزینه‌های کنار رو بزن تا فیلم مناسب امشب رو برات بیاریم.</p>
+                            </div>
+
+                            <div id="mood-matched" class="hidden flex-col sm:flex-row gap-5 items-center">
+                                <div class="w-full sm:w-36 h-44 sm:h-48 rounded-[20px] overflow-hidden bg-elevated shrink-0 border border-soft">
+                                    <img id="mood-poster" src="" alt="" onerror="this.style.display='none';" class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex-1 space-y-2.5 text-right w-full">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span id="mood-badge" class="rounded-full bg-accent-soft text-accent text-[11px] font-bold px-3 py-1"></span>
+                                        <span id="mood-time" class="font-mono text-xs font-bold text-muted" dir="ltr"></span>
+                                    </div>
+                                    <h3 id="mood-title" class="text-xl sm:text-2xl font-black text-main"></h3>
+                                    <p id="mood-reason" class="text-xs sm:text-sm text-muted leading-relaxed"></p>
+                                    <div class="pt-2 flex flex-wrap gap-2">
+                                        <button id="mood-book-btn" type="button"
+                                            class="spring-btn flex-1 sm:flex-none rounded-full bg-accent text-white text-xs font-bold px-4 py-2.5 hover:bg-[var(--accent-hover)] cursor-pointer">
+                                            رزرو صندلی ←
+                                        </button>
+                                        <button id="mood-dossier-btn" type="button"
+                                            class="spring-btn flex-1 sm:flex-none rounded-full bg-card border border-soft text-main hover:border-[var(--accent)] text-xs font-semibold px-4 py-2.5 cursor-pointer">
+                                            پرونده فیلم
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ۵. شمارش معکوس زنده + فیلترها + جدول اکران‌ها ==================== -->
+        <section id="lineup" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+            <!-- بنر شمارش معکوس زنده تا اکران ۲۳:۳۰ امشب -->
+            <div class="rounded-[28px] bg-card border border-soft p-5 sm:p-7 mb-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-soft reveal-up">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-accent-soft text-accent flex items-center justify-center text-xl shrink-0">
+                        ⏳
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-accent live-dot"></span>
+                            <span class="text-xs font-bold text-accent">تا شروع اکران نیمه‌شب امشب (۲۳:۳۰)</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-muted mt-1">درهای سالن و بوفه ۱۵ دقیقه قبل از شروع سانس باز می‌شوند.</p>
+                    </div>
+                </div>
+
+                <!-- تایمر دیجیتال نرم -->
+                <div class="flex items-center gap-2.5 self-stretch md:self-auto justify-center" dir="ltr">
+                    <div class="rounded-2xl bg-page border border-soft px-4 py-2.5 text-center min-w-[68px]">
+                        <div id="cd-hours" class="font-mono text-xl sm:text-2xl font-bold text-main">00</div>
+                        <div class="text-[10px] text-muted font-sans mt-0.5">ساعت</div>
+                    </div>
+                    <span class="font-mono text-xl font-bold text-accent">:</span>
+                    <div class="rounded-2xl bg-page border border-soft px-4 py-2.5 text-center min-w-[68px]">
+                        <div id="cd-mins" class="font-mono text-xl sm:text-2xl font-bold text-main">00</div>
+                        <div class="text-[10px] text-muted font-sans mt-0.5">دقیقه</div>
+                    </div>
+                    <span class="font-mono text-xl font-bold text-accent">:</span>
+                    <div class="rounded-2xl bg-page border border-soft px-4 py-2.5 text-center min-w-[68px]">
+                        <div id="cd-secs" class="font-mono text-xl sm:text-2xl font-bold text-accent">00</div>
+                        <div class="text-[10px] text-muted font-sans mt-0.5">ثانیه</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- هدر جدول اکران و فیلترهای کپسولی -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9 reveal-up">
+                <div>
+                    <span class="inline-block rounded-full bg-accent-soft text-accent text-xs font-bold px-3.5 py-1.5 mb-3">
+                        برنامه اکران‌ها
+                    </span>
+                    <h2 class="text-3xl sm:text-5xl font-black text-main">جدول اکران‌های نیمه‌شب</h2>
+                </div>
+
+                <!-- دکمه‌های فیلتر -->
+                <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="فیلتر فیلم‌ها">
+                    <button type="button" onclick="setFilter('all')" data-filter="all"
+                        class="filter-pill spring-btn rounded-full px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer bg-accent text-white">
+                        همه
+                    </button>
+                    <button type="button" onclick="setFilter('tonight')" data-filter="tonight"
+                        class="filter-pill spring-btn rounded-full px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer bg-card border border-soft text-muted hover:text-main">
+                        امشب
+                    </button>
+                    <button type="button" onclick="setFilter('weekend')" data-filter="weekend"
+                        class="filter-pill spring-btn rounded-full px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer bg-card border border-soft text-muted hover:text-main">
+                        آخر هفته
+                    </button>
+                    <button type="button" onclick="setFilter('mystery')" data-filter="mystery"
+                        class="filter-pill spring-btn rounded-full px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer bg-card border border-soft text-muted hover:text-main">
+                        معمایی
+                    </button>
+                    <button type="button" onclick="setFilter('classic')" data-filter="classic"
+                        class="filter-pill spring-btn rounded-full px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer bg-card border border-soft text-muted hover:text-main">
+                        کلاسیک
+                    </button>
+                </div>
+            </div>
+
+            <!-- گرید ۶ فیلم -->
+            <div id="movies-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- توسط جاوااسکریپت ساخته می‌شود -->
+            </div>
+        </section>
+
+        <!-- ==================== ۶. درباره کلاب سکانس ==================== -->
+        <section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+            <div class="mb-10 reveal-up">
+                <span class="inline-block rounded-full bg-accent-soft text-accent text-xs font-bold px-3.5 py-1.5 mb-3">
+                    درباره کلاب
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-black text-main">چرا سکانس؟</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <article class="spring-card rounded-[28px] bg-card border border-soft p-7 space-y-4 reveal-up">
+                    <div class="w-12 h-12 rounded-2xl bg-accent-soft text-accent flex items-center justify-center text-2xl">🎞️</div>
+                    <h3 class="text-xl font-extrabold text-main">نسخه‌های مرمت‌شده و ۳۵mm</h3>
+                    <p class="text-sm text-muted leading-relaxed">
+                        نمایش فیلم‌ها با استاندارد اصلی تصویر و صدای فراگیر کالیبره‌شده در دو سالن کوچک و صمیمی با ظرفیت ۴۰ نفر.
+                    </p>
+                </article>
+
+                <article class="spring-card rounded-[28px] bg-card border border-soft p-7 space-y-4 reveal-up" style="transition-delay: 0.08s;">
+                    <div class="w-12 h-12 rounded-2xl bg-accent-soft text-accent flex items-center justify-center text-2xl">🍿</div>
+                    <h3 class="text-xl font-extrabold text-main">بوفه نیمه‌شب و پوستر کلکسیونی</h3>
+                    <p class="text-sm text-muted leading-relaxed">
+                        هنگام رزرو صندلی می‌تونی پاپ‌کورن کاراملی، آیس آمریکانو یا پوستر کلکسیونی A3 همان فیلم را سفارش دهی تا موقع ورود آماده باشد.
+                    </p>
+                </article>
+
+                <article class="spring-card rounded-[28px] bg-card border border-soft p-7 space-y-4 reveal-up" style="transition-delay: 0.16s;">
+                    <div class="w-12 h-12 rounded-2xl bg-accent-soft text-accent flex items-center justify-center text-2xl">📵</div>
+                    <h3 class="text-xl font-extrabold text-main">قانون طلایی: بدون موبایل</h3>
+                    <p class="text-sm text-muted leading-relaxed">
+                        هیچ صفحه روشنی در تاریکی سالن نیست. دو ساعت کامل از نوتیفیکیشن‌ها فاصله می‌گیری و غرق در سینما می‌شوی.
+                    </p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== ۷. فوتر مینیمال و نرم ==================== -->
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-12">
+        <div class="rounded-[32px] bg-card border border-soft p-6 sm:p-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="space-y-1.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-accent live-dot"></span>
+                    <span class="text-2xl font-black text-main">سکانس</span>
+                </div>
+                <p class="text-xs sm:text-sm text-muted">تهران، حوالی خیابان انقلاب، کوچه سینما، پلاک ۲۴ • هر شب ۲۲:۰۰ تا ۰۲:۳۰</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="#lineup" onclick="SFX.playTap()" class="rounded-full bg-page border border-soft px-4 py-2 text-xs font-medium text-muted hover:text-main transition-colors">اکران‌ها</a>
+                <a href="#mood-picker" onclick="SFX.playTap()" class="rounded-full bg-page border border-soft px-4 py-2 text-xs font-medium text-muted hover:text-main transition-colors">پیشنهاد امشب</a>
+                <button type="button" onclick="openMyTicketsDrawer()" class="rounded-full bg-page border border-soft px-4 py-2 text-xs font-medium text-muted hover:text-main transition-colors cursor-pointer">بلیط‌های من</button>
+                <button type="button" onclick="SFX.playTap(); window.scrollTo({top: 0, behavior: 'smooth'})"
+                    class="spring-btn rounded-full bg-accent text-white px-4 py-2 text-xs font-bold cursor-pointer">
+                    بالای صفحه ↑
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== ۸. مودال «پرونده فیلم» (Movie Dossier) ==================== -->
+    <div id="dossier-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+        <div onclick="closeDossierModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+
+        <div class="modal-panel relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-[32px] bg-card border border-soft shadow-soft overflow-hidden">
+            <!-- بنر تصویری فیلم -->
+            <div class="relative h-56 sm:h-64 w-full bg-elevated overflow-hidden">
+                <img id="dos-poster" src="" alt="" onerror="this.style.display='none';" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg-card)] via-black/30 to-transparent"></div>
+
+                <button type="button" onclick="closeDossierModal()" aria-label="بستن"
+                    class="spring-btn absolute top-4 left-4 w-10 h-10 rounded-full bg-black/60 backdrop-blur-md text-white hover:bg-black flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+
+                <div class="absolute top-4 right-4 flex items-center gap-2">
+                    <span id="dos-rating" class="rounded-full bg-black/65 backdrop-blur-md text-[var(--gold)] font-mono text-xs font-bold px-3.5 py-1.5"></span>
+                    <span id="dos-time" class="rounded-full bg-accent text-white font-mono text-xs font-bold px-3.5 py-1.5" dir="ltr"></span>
+                </div>
+            </div>
+
+            <!-- بدنه پرونده فیلم -->
+            <div class="p-6 sm:p-8 -mt-8 relative space-y-5">
+                <div>
+                    <p id="dos-meta" class="text-xs text-muted mb-1.5"></p>
+                    <h3 id="dos-title-fa" class="text-2xl sm:text-3xl font-black text-main leading-tight"></h3>
+                    <p id="dos-title-en" class="font-mono text-xs text-muted mt-1" dir="ltr"></p>
+                </div>
+
+                <!-- تگ‌های دسته‌بندی -->
+                <div id="dos-tags" class="flex flex-wrap gap-2"></div>
+
+                <!-- خلاصه داستان -->
+                <div class="space-y-1.5">
+                    <div class="text-xs font-bold text-accent">خلاصه داستان</div>
+                    <p id="dos-synopsis" class="text-sm text-muted leading-relaxed"></p>
+                </div>
+
+                <!-- دیالوگ ماندگار -->
+                <blockquote class="rounded-[22px] bg-page border border-soft p-4 sm:p-5 relative">
+                    <span class="text-3xl text-accent/40 font-serif leading-none absolute top-3 right-4">«</span>
+                    <p id="dos-quote" class="text-sm sm:text-base font-medium text-main leading-relaxed pr-5"></p>
+                </blockquote>
+
+                <!-- قیمت و دکمه ورود به انتخاب صندلی -->
+                <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-soft">
+                    <div>
+                        <div class="text-[11px] text-muted">بهای بلیط</div>
+                        <div id="dos-price" class="text-lg font-black text-main"></div>
+                    </div>
+                    <button id="dos-book-btn" type="button"
+                        class="spring-btn rounded-full bg-accent text-white text-sm font-bold px-7 py-3.5 hover:bg-[var(--accent-hover)] cursor-pointer">
+                        انتخاب صندلی و رزرو ←
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ۹. مودال رزرو صندلی + بوفه نیمه‌شب + کد تخفیف ==================== -->
+    <div id="seat-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+        <div onclick="closeSeatModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+
+        <div class="modal-panel relative w-full max-w-xl max-h-[93vh] overflow-y-auto rounded-[32px] bg-card border border-soft shadow-soft p-5 sm:p-7">
+            <!-- هدر مودال -->
+            <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-soft">
+                <div>
+                    <span class="text-[11px] font-mono text-accent font-bold" dir="ltr">SEKANS BOX OFFICE</span>
+                    <h3 class="text-lg sm:text-xl font-black text-main mt-0.5">انتخاب صندلی و بوفه</h3>
+                </div>
+                <button type="button" onclick="closeSeatModal()" aria-label="بستن"
+                    class="spring-btn w-10 h-10 rounded-full bg-page border border-soft text-muted hover:text-main flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- اطلاعات فیلم انتخابی -->
+            <div class="rounded-[22px] bg-page border border-soft p-3.5 flex items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="seat-movie-thumb" src="" alt="" onerror="this.style.display='none';" class="w-12 h-14 rounded-2xl object-cover bg-elevated shrink-0">
+                    <div class="min-w-0">
+                        <div id="seat-movie-title" class="text-sm sm:text-base font-extrabold text-main truncate"></div>
+                        <div id="seat-movie-meta" class="text-xs text-muted mt-0.5 truncate"></div>
+                    </div>
+                </div>
+                <span id="seat-movie-time" class="rounded-full bg-accent-soft text-accent font-mono text-xs font-bold px-3 py-1.5 shrink-0" dir="ltr"></span>
+            </div>
+
+            <!-- پرده نمایش -->
+            <div class="mb-4">
+                <div class="cinema-screen-arc w-full flex items-center justify-center">
+                    <span class="text-[11px] font-medium text-muted mt-1.5">پرده نمایش</span>
+                </div>
+            </div>
+
+            <!-- نقشه صندلی‌ها -->
+            <div id="seat-grid" class="grid grid-cols-8 gap-1.5 sm:gap-2 mb-3.5" dir="ltr"></div>
+
+            <!-- راهنمای صندلی‌ها -->
+            <div class="flex items-center justify-center gap-5 text-[11px] text-muted mb-6">
+                <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-lg bg-page border border-soft inline-block"></span> آزاد</span>
+                <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-lg bg-accent inline-block"></span> انتخاب شما</span>
+                <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-lg bg-[var(--text-muted)]/25 inline-block"></span> رزرو شده</span>
+            </div>
+
+            <!-- بوفه نیمه‌شب (Midnight Concession Stand) -->
+            <div class="rounded-[24px] bg-page border border-soft p-4 mb-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-main">🍿 بوفه نیمه‌شب (اختیاری)</span>
+                    <span class="text-[11px] text-muted">تحویل هنگام ورود به سالن</span>
+                </div>
+                <div id="concessions-list" class="space-y-2.5">
+                    <!-- توسط جاوااسکریپت رندر می‌شود -->
+                </div>
+            </div>
+
+            <!-- کد تخفیف و نام مهمان -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label for="guest-name-input" class="block text-xs font-medium text-muted mb-1.5">نام و نام خانوادگی</label>
+                    <input id="guest-name-input" type="text" placeholder="مثلاً: سارا محمدی"
+                        class="w-full rounded-full bg-page border border-soft px-4 py-2.5 text-sm text-main placeholder:text-muted/60 focus:outline-none focus:border-[var(--accent)] transition-colors">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="promo-input" class="text-xs font-medium text-muted">کد تخفیف</label>
+                        <span class="text-[10px] text-muted font-mono" dir="ltr">MIDNIGHT (20%)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input id="promo-input" type="text" placeholder="MIDNIGHT" dir="ltr"
+                            class="w-full rounded-full bg-page border border-soft px-4 py-2.5 text-xs font-mono text-main placeholder:text-muted/50 focus:outline-none focus:border-[var(--accent)] uppercase">
+                        <button type="button" onclick="applyPromoCode()"
+                            class="spring-btn shrink-0 rounded-full bg-elevated border border-soft hover:border-[var(--accent)] text-main text-xs font-bold px-4 py-2.5 cursor-pointer">
+                            اعمال
+                        </button>
+                    </div>
+                    <p id="promo-feedback" class="hidden text-[11px] font-semibold mt-1.5"></p>
+                </div>
+            </div>
+
+            <!-- پیام خطا -->
+            <p id="seat-error" class="hidden text-xs font-semibold text-accent text-center mb-3"></p>
+
+            <!-- جمع کل، تخفیف و دکمه صدور بلیط -->
+            <div class="rounded-[24px] bg-page border border-soft p-4 space-y-3">
+                <div class="flex items-center justify-between text-xs text-muted">
+                    <span>صندلی‌ها: <strong id="selected-seats-text" class="font-mono text-main" dir="ltr">—</strong></span>
+                    <span id="subtotal-text"></span>
+                </div>
+                <div id="discount-row" class="hidden flex items-center justify-between text-xs text-emerald-400 font-semibold">
+                    <span>تخفیف کد MIDNIGHT (۲۰٪)</span>
+                    <span id="discount-amount"></span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-soft">
+                    <div>
+                        <div class="text-[11px] text-muted">مبلغ قابل پرداخت</div>
+                        <div id="selected-total-price" class="text-xl font-black text-main">۰ تومان</div>
+                    </div>
+                    <button type="button" onclick="confirmBooking()"
+                        class="spring-btn rounded-full bg-accent text-white text-sm font-bold px-7 py-3.5 hover:bg-[var(--accent-hover)] cursor-pointer shrink-0">
+                        صدور بلیط
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ۱۰. مودال بلیط سه‌بعدی و دانلود PNG / استوری ۹:۱۶ ==================== -->
+    <div id="ticket-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+        <div onclick="closeTicketModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+
+        <div class="modal-panel relative w-full max-w-md max-h-[94vh] overflow-y-auto rounded-[32px] bg-card border border-soft shadow-soft p-5 sm:p-7">
+            <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-soft">
+                <div>
+                    <span class="text-[11px] font-mono text-accent font-bold" dir="ltr">3D VINTAGE PASS</span>
+                    <h3 class="text-lg font-black text-main mt-0.5">بلیط شما صادر شد</h3>
+                </div>
+                <button type="button" onclick="closeTicketModal()" aria-label="بستن"
+                    class="spring-btn w-10 h-10 rounded-full bg-page border border-soft text-muted hover:text-main flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- صحنه سه‌بعدی بلیط -->
+            <div class="ticket-stage py-2 mb-5">
+                <div id="ticket-3d-card" class="ticket-3d p-6 select-none">
+                    <div id="ticket-sheen" class="ticket-sheen"></div>
+                    <div class="ticket-notch-l"></div>
+                    <div class="ticket-notch-r"></div>
+
+                    <!-- هدر بلیط -->
+                    <div class="flex items-center justify-between pb-3.5 mb-3.5 border-b border-current/15">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-accent"></span>
+                            <span class="font-black text-lg">سکانس</span>
+                        </div>
+                        <span class="font-mono text-[10px] opacity-65 tracking-widest" dir="ltr">SEKANS CLUB</span>
+                    </div>
+
+                    <!-- عنوان فیلم و مهمان -->
+                    <div class="mb-4">
+                        <div id="tv-title-fa" class="text-2xl font-black leading-snug"></div>
+                        <div id="tv-title-en" class="font-mono text-xs opacity-65 mt-0.5" dir="ltr"></div>
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-current/10 px-3 py-1 text-xs font-semibold">
+                                <span>مهمان:</span>
+                                <span id="tv-guest"></span>
+                            </span>
+                            <span id="tv-promo-badge" class="hidden inline-flex items-center rounded-full bg-accent/15 text-accent px-2.5 py-1 font-mono text-[10px] font-bold" dir="ltr">
+                                -20% MIDNIGHT
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- جزئیات سانس -->
+                    <div class="grid grid-cols-3 gap-2 py-3.5 border-y border-dashed border-current/25 text-xs">
+                        <div>
+                            <div class="opacity-60 text-[10px] mb-1">ساعت اکران</div>
+                            <div id="tv-time" class="font-mono font-bold text-sm" dir="ltr"></div>
+                        </div>
+                        <div>
+                            <div class="opacity-60 text-[10px] mb-1">سالن</div>
+                            <div id="tv-hall" class="font-bold text-sm"></div>
+                        </div>
+                        <div>
+                            <div class="opacity-60 text-[10px] mb-1">صندلی</div>
+                            <div id="tv-seats" class="font-mono font-bold text-sm text-accent" dir="ltr"></div>
+                        </div>
+                    </div>
+
+                    <!-- سفارش بوفه (در صورت وجود) -->
+                    <div id="tv-concessions-wrap" class="hidden py-3 border-b border-dashed border-current/25 text-xs">
+                        <div class="opacity-60 text-[10px] mb-1">سفارش بوفه نیمه‌شب</div>
+                        <div id="tv-concessions" class="font-semibold leading-relaxed"></div>
+                    </div>
+
+                    <!-- سریال و بارکد -->
+                    <div class="pt-4 space-y-3">
+                        <div class="flex items-center justify-between font-mono text-[11px] opacity-80" dir="ltr">
+                            <span id="tv-serial"></span>
+                            <span id="tv-price" class="font-sans font-bold"></span>
+                        </div>
+                        <div class="ticket-barcode"></div>
+                    </div>
+                </div>
+                <p class="text-[11px] text-muted text-center mt-3">موس یا انگشتت رو روی بلیط حرکت بده ✨</p>
+            </div>
+
+            <!-- پیام تایید دانلود -->
+            <div id="download-toast" class="hidden rounded-full bg-accent-soft text-accent text-xs font-bold py-2.5 px-4 text-center mb-4"></div>
+
+            <!-- دکمه‌های دانلود استاندارد و نسخه استوری ۹:۱۶ -->
+            <div class="space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button id="btn-download-png" type="button"
+                        class="spring-btn rounded-full bg-accent text-white text-xs sm:text-sm font-bold py-3.5 px-4 hover:bg-[var(--accent-hover)] cursor-pointer">
+                        دانلود بلیط (PNG)
+                    </button>
+                    <button id="btn-download-story" type="button"
+                        class="spring-btn rounded-full bg-gold-soft border border-[var(--gold)]/40 text-main hover:border-[var(--gold)] text-xs sm:text-sm font-bold py-3.5 px-4 cursor-pointer">
+                        نسخه استوری (۹:۱۶)
+                    </button>
+                </div>
+                <button type="button" onclick="closeTicketModal(); openMyTicketsDrawer();"
+                    class="spring-btn w-full rounded-full bg-page border border-soft text-muted hover:text-main text-xs font-semibold py-3 px-4 cursor-pointer">
+                    مشاهده همه بلیط‌های من
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ۱۱. مودال «بلیط‌های من» ==================== -->
+    <div id="my-tickets-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+        <div onclick="closeMyTicketsDrawer()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+
+        <div class="modal-panel relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-[32px] bg-card border border-soft shadow-soft p-5 sm:p-7">
+            <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-soft">
+                <div>
+                    <span class="text-[11px] font-mono text-accent font-bold" dir="ltr">MY TICKETS</span>
+                    <h3 class="text-lg sm:text-xl font-black text-main mt-0.5">بلیط‌های من</h3>
+                </div>
+                <button type="button" onclick="closeMyTicketsDrawer()" aria-label="بستن"
+                    class="spring-btn w-10 h-10 rounded-full bg-page border border-soft text-muted hover:text-main flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div id="my-tickets-list" class="space-y-4">
+                <!-- توسط جاوااسکریپت ساخته می‌شود -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== منطق کامل جاوااسکریپت ==================== -->
+    <script>
+        /* ============================================================================
+           ۱. طراحی صدای تعاملی با Web Audio API
+           ============================================================================ */
+        const SFX = (() => {
+            let ctx = null;
+            let enabled = localStorage.getItem('sekans_sound') !== 'off';
+
+            function getCtx() {
+                if (!enabled) return null;
+                if (!ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) ctx = new AudioCtx();
+                }
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                return ctx;
+            }
+
+            function playTap() {
+                const c = getCtx();
+                if (!c) return;
+                const now = c.currentTime;
+                const osc = c.createOscillator();
+                const gain = c.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                osc.connect(gain);
+                gain.connect(c.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+
+            function playDeselect() {
+                const c = getCtx();
+                if (!c) return;
+                const now = c.currentTime;
+                const osc = c.createOscillator();
+                const gain = c.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, now);
+                osc.frequency.exponentialRampToValueAtTime(120, now + 0.055);
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                osc.connect(gain);
+                gain.connect(c.destination);
+                osc.start(now);
+                osc.stop(now + 0.06);
+            }
+
+            function playTick() {
+                const c = getCtx();
+                if (!c) return;
+                const now = c.currentTime;
+                const osc = c.createOscillator();
+                const gain = c.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(760, now);
+                osc.frequency.exponentialRampToValueAtTime(280, now + 0.028);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+                osc.connect(gain);
+                gain.connect(c.destination);
+                osc.start(now);
+                osc.stop(now + 0.032);
+            }
+
+            function playChime() {
+                const c = getCtx();
+                if (!c) return;
+                const now = c.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                    const osc = c.createOscillator();
+                    const gain = c.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.055);
+                    gain.gain.linearRampToValueAtTime(0.065, now + idx * 0.055 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.34);
+                    osc.connect(gain);
+                    gain.connect(c.destination);
+                    osc.start(now + idx * 0.055);
+                    osc.stop(now + idx * 0.055 + 0.36);
+                });
+            }
+
+            function playStamp() {
+                const c = getCtx();
+                if (!c) return;
+                const now = c.currentTime;
+
+                const osc = c.createOscillator();
+                const thudGain = c.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(145, now);
+                osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+                thudGain.gain.setValueAtTime(0.18, now);
+                thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                osc.connect(thudGain);
+                thudGain.connect(c.destination);
+                osc.start(now);
+                osc.stop(now + 0.13);
+
+                const bufferSize = c.sampleRate * 0.12;
+                const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+                }
+                const noise = c.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = c.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1600, now + 0.04);
+                filter.Q.setValueAtTime(1.2, now + 0.04);
+
+                const noiseGain = c.createGain();
+                noiseGain.gain.setValueAtTime(0.07, now + 0.04);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                noise.connect(filter);
+                filter.connect(noiseGain);
+                noiseGain.connect(c.destination);
+                noise.start(now + 0.04);
+            }
+
+            function isEnabled() { return enabled; }
+            function toggle() {
+                enabled = !enabled;
+                localStorage.setItem('sekans_sound', enabled ? 'on' : 'off');
+                if (enabled) playTap();
+                return enabled;
+            }
+
+            return { playTap, playDeselect, playTick, playChime, playStamp, isEnabled, toggle };
+        })();
+
+        /* ============================================================================
+           ۲. دیتای فیلم‌ها و آیتم‌های بوفه نیمه‌شب
+           ============================================================================ */
+        const CONCESSIONS = [
+            { id: 'popcorn', name: 'پاپ‌کورن کاراملی', price: 85000, icon: '🍿' },
+            { id: 'coffee', name: 'آیس آمریکانو', price: 95000, icon: '🧊' },
+            { id: 'poster', name: 'پوستر کلکسیونی A3', price: 120000, icon: '🖼️' }
+        ];
+
+        const MOVIES = [
+            {
+                id: 'in-the-mood',
+                titleFa: 'در حال و هوای عشق',
+                titleEn: 'In the Mood for Love',
+                director: 'وونگ کار-وای',
+                year: '۲۰۰۰',
+                runtime: '۹۸ دقیقه',
+                showtime: '23:30',
+                hall: 'سالن ۱',
+                price: 180000,
+                rating: '۹.۴',
+                categories: ['tonight', 'classic'],
+                categoryLabels: ['امشب', 'کلاسیک'],
+                moods: ['calm', 'classic'],
+                moodReason: 'ریتم شاعرانه، باران‌های شبانه هنگ‌کنگ و موسیقی مسحورکننده برای یک شب آرام و عمیق.',
+                synopsis: 'در هنگ‌کنگ سال ۱۹۶۲، دو همسایه به تدریج متوجه می‌شوند که همسرانشان به آن‌ها خیانت می‌کنند. آن‌ها در سکوت و تنهایی، رابطه‌ای لطیف و ناگفته میان خود شکل می‌دهند.',
+                quote: 'او آن سال‌های گذشته را به یاد می‌آورد؛ انگار از پشت شیشه‌ای غبارآلود نگاه می‌کند، گذشته چیزی است که می‌بیند اما نمی‌تواند لمسش کند.',
+                poster: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=900&q=80',
+                fallbackGrad: 'from-[#4A1C1A] to-[#1A1214]',
+                defaultBooked: ['A3', 'A4', 'B4', 'B5', 'C3', 'C6', 'D4', 'E5']
+            },
+            {
+                id: 'blade-runner-2049',
+                titleFa: 'بلید رانر ۲۰۴۹',
+                titleEn: 'Blade Runner 2049',
+                director: 'دنی ویلنوو',
+                year: '۲۰۱۷',
+                runtime: '۱۶۴ دقیقه',
+                showtime: '00:15',
+                hall: 'سالن ۱',
+                price: 195000,
+                rating: '۹.۱',
+                categories: ['tonight', 'mystery'],
+                categoryLabels: ['امشب', 'معمایی'],
+                moods: ['mind', 'calm'],
+                moodReason: 'قاب‌بندی‌های خارق‌العاده راجر دیکنز و پرسش‌های فلسفی درباره حافظه و انسان بودن.',
+                synopsis: 'یک بلید رانر جوان به نام K رازی مدفون را کشف می‌کند که می‌تواند بقایای جامعه را به هرج‌ومرج بکشاند و او را به جستجوی ریک دکاردِ ناپدیدشده می‌فرستد.',
+                quote: 'همه بهترین خاطرات متعلق به اوست... اما گاهی برای دوست داشتن کسی، باید بدانی کی هستی.',
+                poster: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=80',
+                fallbackGrad: 'from-[#4A2E1A] to-[#14171D]',
+                defaultBooked: ['A2', 'B3', 'B4', 'C4', 'C5', 'D2', 'D6', 'E3', 'E4']
+            },
+            {
+                id: 'drive',
+                titleFa: 'درایو',
+                titleEn: 'Drive',
+                director: 'نیکلاس ویندینگ رفن',
+                year: '۲۰۱۱',
+                runtime: '۱۰۰ دقیقه',
+                showtime: '01:00',
+                hall: 'سالن ۲',
+                price: 180000,
+                rating: '۸.۹',
+                categories: ['weekend'],
+                categoryLabels: ['آخر هفته'],
+                moods: ['adrenaline'],
+                moodReason: 'رانندگی‌های نیمه‌شب لس‌آنجلس، سینث‌ویو کوبنده و تعلیقی که تا آخرین ثانیه رهایت نمی‌کند.',
+                synopsis: 'بدلکار کم‌حرفی در هالیوود که شب‌ها به عنوان راننده فرار کار می‌کند، برای محافظت از همسایه‌اش وارد معامله‌ای خطرناک با دنیای زیرزمینی می‌شود.',
+                quote: 'من رانندگی می‌کنم. پنج دقیقه فرصت داری؛ هر اتفاقی بیفتد من همان‌جا هستم، اما یک ثانیه بعدش دیگر نیستم.',
+                poster: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=900&q=80',
+                fallbackGrad: 'from-[#3B192E] to-[#14141A]',
+                defaultBooked: ['A1', 'A5', 'B4', 'C2', 'C3', 'D3', 'D4']
+            },
+            {
+                id: 'mulholland-drive',
+                titleFa: 'جاده مالهالند',
+                titleEn: 'Mulholland Drive',
+                director: 'دیوید لینچ',
+                year: '۲۰۰۱',
+                runtime: '۱۴۷ دقیقه',
+                showtime: '00:30',
+                hall: 'سالن ۲',
+                price: 185000,
+                rating: '۹.۳',
+                categories: ['tonight', 'mystery'],
+                categoryLabels: ['امشب', 'معمایی'],
+                moods: ['mind'],
+                moodReason: 'معمایی سورئال و رویاگونه که بعد از تیتراژ پایانی تا ساعت‌ها ذهنت را درگیر می‌کند.',
+                synopsis: 'پس از تصادفی مرموز در جاده مالهالند، زنی که حافظه‌اش را از دست داده با بازیگر تازه‌کاری در لس‌آنجلس آشنا می‌شود و جستجوی آن‌ها مرز بین رویا و واقعیت را می‌شکند.',
+                quote: 'هیچ ارکستری در کار نیست... همه‌اش ضبط شده است، اما با این حال باز هم می‌توانیم صدا را بشنویم.',
+                poster: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=80',
+                fallbackGrad: 'from-[#1B2238] to-[#111116]',
+                defaultBooked: ['A4', 'B2', 'B5', 'C4', 'C5', 'D5', 'E6']
+            },
+            {
+                id: 'whiplash',
+                titleFa: 'ویپلش',
+                titleEn: 'Whiplash',
+                director: 'دیمین شزل',
+                year: '۲۰۱۴',
+                runtime: '۱۰۷ دقیقه',
+                showtime: '23:45',
+                hall: 'سالن ۲',
+                price: 180000,
+                rating: '۹.۲',
+                categories: ['weekend'],
+                categoryLabels: ['آخر هفته'],
+                moods: ['adrenaline'],
+                moodReason: 'نبرد نفس‌گیر ریتم و کمال‌گرایی با پایانی که ضربان قلبت را به اوج می‌رساند.',
+                synopsis: 'درامر جوان و جاه‌طلبی در بهترین هنرستان موسیقی نیویورک زیر نظر رهبر ارکستری سخت‌گیر قرار می‌گیرد که برای رسیدن به کمال، از هیچ فشاری دریغ نمی‌کند.',
+                quote: 'هیچ دو کلمه‌ای در زبان انگلیسی خطرناک‌تر از «کارت خوب بود» نیست.',
+                poster: 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=900&q=80',
+                fallbackGrad: 'from-[#422D14] to-[#141210]',
+                defaultBooked: ['A3', 'B3', 'B4', 'B6', 'C3', 'C4', 'D4', 'D5', 'E4']
+            },
+            {
+                id: 'cinema-paradiso',
+                titleFa: 'سینما پارادیزو',
+                titleEn: 'Cinema Paradiso',
+                director: 'جوزپه تورناتوره',
+                year: '۱۹۸۸',
+                runtime: '۱۲۴ دقیقه',
+                showtime: '22:45',
+                hall: 'سالن ۱',
+                price: 175000,
+                rating: '۹.۵',
+                categories: ['weekend', 'classic'],
+                categoryLabels: ['آخر هفته', 'کلاسیک'],
+                moods: ['classic'],
+                moodReason: 'عاشقانه‌ترین ادای احترام به جادوی پرده نقره‌ای با موسیقی جاودانه انیو موریکونه.',
+                synopsis: 'کارگردان مشهوری پس از سی سال برای شرکت در مراسم خاکسپاری آپاراتچی پیر روستایش بازمی‌گردد و خاطرات کودکی و عشقش به سینما زنده می‌شود.',
+                quote: 'زندگی شبیه فیلم‌هایی که می‌بینی نیست؛ زندگی خیلی سخت‌تر است.',
+                poster: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=900&q=80',
+                fallbackGrad: 'from-[#3B2B1E] to-[#161311]',
+                defaultBooked: ['A2', 'A6', 'B4', 'C4', 'C5', 'D3', 'E5']
+            }
+        ];
+
+        const MOOD_LABELS = {
+            mind: '🧠 مغزت سوت بکشه',
+            calm: '🌧️ آروم و بارونی',
+            adrenaline: '⚡ آدرنالین خالص',
+            classic: '🎞️ نوستالژیک و عمیق'
+        };
+
+        /* ============================================================================
+           ۳. مدیریت وضعیت و LocalStorage
+           ============================================================================ */
+        const STORAGE_TICKETS_KEY = 'sekans_saved_tickets_v2';
+        let savedTickets = [];
+        let activeFilter = 'all';
+        let activeMovie = null;
+        let selectedSeats = [];
+        let concessionQty = { popcorn: 0, coffee: 0, poster: 0 };
+        let promoApplied = false;
+
+        function loadTickets() {
+            try {
+                const raw = localStorage.getItem(STORAGE_TICKETS_KEY);
+                savedTickets = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(savedTickets)) savedTickets = [];
+            } catch {
+                savedTickets = [];
+            }
+        }
+
+        function persistTickets() {
+            try {
+                localStorage.setItem(STORAGE_TICKETS_KEY, JSON.stringify(savedTickets));
+            } catch {}
+            updateTicketsBadge();
+            renderMoviesGrid();
+        }
+
+        function getBookedSeatsForMovie(movie) {
+            const userSeats = savedTickets
+                .filter(t => t.movieId === movie.id)
+                .flatMap(t => t.seats);
+            return Array.from(new Set([...movie.defaultBooked, ...userSeats]));
+        }
+
+        function toPersianDigits(val) {
+            return String(val).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+        }
+
+        function formatToman(num) {
+            return num.toLocaleString('fa-IR') + ' تومان';
+        }
+
+        function updateTicketsBadge() {
+            document.getElementById('tickets-badge').textContent = toPersianDigits(savedTickets.length);
+        }
+
+        /* ============================================================================
+           ۴. شمارش معکوس زنده تا ۲۳:۳۰ امشب
+           ============================================================================ */
+        function updateCountdown() {
+            const now = new Date();
+            const target = new Date(now);
+            target.setHours(23, 30, 0, 0);
+            if (now >= target) {
+                target.setDate(target.getDate() + 1);
+            }
+            const diff = Math.max(0, Math.floor((target - now) / 1000));
+            const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+            const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+            const s = String(diff % 60).padStart(2, '0');
+
+            document.getElementById('cd-hours').textContent = h;
+            document.getElementById('cd-mins').textContent = m;
+            document.getElementById('cd-secs').textContent = s;
+        }
+
+        /* ============================================================================
+           ۵. تم و صدا
+           ============================================================================ */
+        function syncSoundUI() {
+            const on = SFX.isEnabled();
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !on);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', on);
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('sekans_theme', theme);
+            const isDark = theme === 'dark';
+            document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+            document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+        }
+
+        document.getElementById('sound-toggle').addEventListener('click', () => {
+            SFX.toggle();
+            syncSoundUI();
+        });
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            SFX.playTap();
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+
+        /* ============================================================================
+           ۶. فیلترها و رندر گرید فیلم‌ها
+           ============================================================================ */
+        function setFilter(filterKey) {
+            SFX.playTap();
+            activeFilter = filterKey;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const isActive = btn.dataset.filter === filterKey;
+                btn.classList.toggle('bg-accent', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('font-bold', isActive);
+                btn.classList.toggle('bg-card', !isActive);
+                btn.classList.toggle('border', !isActive);
+                btn.classList.toggle('border-soft', !isActive);
+                btn.classList.toggle('text-muted', !isActive);
+            });
+            renderMoviesGrid();
+        }
+
+        function renderMoviesGrid() {
+            const grid = document.getElementById('movies-grid');
+            const filtered = activeFilter === 'all'
+                ? MOVIES
+                : MOVIES.filter(m => m.categories.includes(activeFilter));
+
+            grid.innerHTML = filtered.map(movie => {
+                const booked = getBookedSeatsForMovie(movie);
+                const available = Math.max(0, 40 - booked.length);
+                return `
+                    <article class="spring-card rounded-[28px] bg-card border border-soft overflow-hidden flex flex-col justify-between shadow-soft">
+                        <div>
+                            <div onclick="openDossierModal('${movie.id}')" class="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br ${movie.fallbackGrad} cursor-pointer group">
+                                <img src="${movie.poster}" alt="${movie.titleFa}"
+                                     onerror="this.style.display='none';"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                <div class="absolute top-3 right-3 left-3 flex items-center justify-between">
+                                    <span class="rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-semibold px-3 py-1">${movie.hall} • ★ ${movie.rating}</span>
+                                    <span class="rounded-full bg-accent text-white font-mono text-[11px] font-bold px-3 py-1" dir="ltr">${movie.showtime}</span>
+                                </div>
+                            </div>
+                            <div class="p-5 space-y-2">
+                                <div class="flex items-center justify-between text-[11px] text-muted">
+                                    <span>${movie.director} • ${movie.year}</span>
+                                    <span>${movie.runtime}</span>
+                                </div>
+                                <h3 onclick="openDossierModal('${movie.id}')" class="text-xl font-black text-main leading-snug hover:text-accent transition-colors cursor-pointer">${movie.titleFa}</h3>
+                                <p class="font-mono text-[11px] text-muted" dir="ltr">${movie.titleEn}</p>
+                            </div>
+                        </div>
+
+                        <div class="px-5 pb-5 pt-3 border-t border-soft flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-bold text-main">${formatToman(movie.price)}</div>
+                                <div class="text-[11px] text-accent font-medium mt-0.5">${toPersianDigits(available)} صندلی آزاد</div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openDossierModal('${movie.id}')"
+                                    class="spring-btn rounded-full bg-page border border-soft text-muted hover:text-main hover:border-[var(--accent)] text-xs font-semibold px-3.5 py-2.5 cursor-pointer">
+                                    پرونده
+                                </button>
+                                <button type="button" onclick="openSeatModal('${movie.id}')"
+                                    class="spring-btn rounded-full bg-accent-soft text-accent hover:bg-[var(--accent)] hover:text-white text-xs font-bold px-4 py-2.5 cursor-pointer">
+                                    رزرو
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /* ============================================================================
+           ۷. بخش «پیشنهاد شانسی امشب» (Mood Picker)
+           ============================================================================ */
+        let shuffleTimer = null;
+
+        function pickMood(moodKey) {
+            if (shuffleTimer) clearInterval(shuffleTimer);
+
+            document.querySelectorAll('.mood-chip').forEach(btn => {
+                const isSelected = btn.dataset.mood === moodKey;
+                btn.classList.toggle('border-[var(--accent)]', isSelected);
+                btn.classList.toggle('bg-accent-soft', isSelected);
+            });
+
+            const pool = moodKey === 'random'
+                ? MOVIES
+                : MOVIES.filter(m => m.moods.includes(moodKey));
+            const targetMovie = pool[Math.floor(Math.random() * pool.length)] || MOVIES[0];
+
+            const card = document.getElementById('mood-result-card');
+            const placeholder = document.getElementById('mood-placeholder');
+            const matched = document.getElementById('mood-matched');
+
+            placeholder.classList.add('hidden');
+            matched.classList.remove('hidden');
+            matched.classList.add('flex');
+            card.classList.add('mood-shuffling');
+
+            let step = 0;
+            const totalSteps = 7;
+
+            shuffleTimer = setInterval(() => {
+                const tempMovie = MOVIES[step % MOVIES.length];
+                document.getElementById('mood-title').textContent = tempMovie.titleFa;
+                document.getElementById('mood-time').textContent = tempMovie.showtime;
+                document.getElementById('mood-poster').src = tempMovie.poster;
+                document.getElementById('mood-badge').textContent = 'در حال انتخاب...';
+                document.getElementById('mood-reason').textContent = 'پیدا کردن بهترین اکران برای حال‌وهوای امشبت...';
+                SFX.playTick();
+
+                step++;
+                if (step >= totalSteps) {
+                    clearInterval(shuffleTimer);
+                    shuffleTimer = null;
+                    card.classList.remove('mood-shuffling');
+
+                    const finalMoodLabel = moodKey === 'random'
+                        ? (MOOD_LABELS[targetMovie.moods[0]] || '🎲 انتخاب شانسی')
+                        : MOOD_LABELS[moodKey];
+
+                    document.getElementById('mood-poster').style.display = 'block';
+                    document.getElementById('mood-poster').src = targetMovie.poster;
+                    document.getElementById('mood-badge').textContent = finalMoodLabel;
+                    document.getElementById('mood-time').textContent = `${targetMovie.showtime} • ${targetMovie.hall}`;
+                    document.getElementById('mood-title').textContent = targetMovie.titleFa;
+                    document.getElementById('mood-reason').textContent = targetMovie.moodReason;
+                    document.getElementById('mood-book-btn').onclick = () => openSeatModal(targetMovie.id);
+                    document.getElementById('mood-dossier-btn').onclick = () => openDossierModal(targetMovie.id);
+
+                    SFX.playChime();
+                }
+            }, 95);
+        }
+
+        /* ============================================================================
+           ۸. مودال «پرونده فیلم» (Movie Dossier)
+           ============================================================================ */
+        const dossierModal = document.getElementById('dossier-modal');
+
+        function openDossierModal(movieId) {
+            SFX.playTap();
+            const movie = MOVIES.find(m => m.id === movieId) || MOVIES[0];
+
+            const poster = document.getElementById('dos-poster');
+            poster.style.display = 'block';
+            poster.src = movie.poster;
+
+            document.getElementById('dos-rating').textContent = `★ ${movie.rating} / ۱۰`;
+            document.getElementById('dos-time').textContent = `${movie.showtime} • ${movie.hall}`;
+            document.getElementById('dos-meta').textContent = `${movie.director} • ${movie.year} • ${movie.runtime}`;
+            document.getElementById('dos-title-fa').textContent = movie.titleFa;
+            document.getElementById('dos-title-en').textContent = movie.titleEn;
+            document.getElementById('dos-synopsis').textContent = movie.synopsis;
+            document.getElementById('dos-quote').textContent = `${movie.quote}»`;
+            document.getElementById('dos-price').textContent = formatToman(movie.price);
+
+            document.getElementById('dos-tags').innerHTML = movie.categoryLabels.map(lbl =>
+                `<span class="rounded-full bg-page border border-soft px-3 py-1 text-[11px] font-semibold text-muted">${lbl}</span>`
+            ).join('');
+
+            document.getElementById('dos-book-btn').onclick = () => {
+                dossierModal.classList.remove('is-open');
+                openSeatModal(movie.id);
+            };
+
+            dossierModal.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDossierModal() {
+            SFX.playTap();
+            dossierModal.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+
+        /* ============================================================================
+           ۹. مودال رزرو صندلی + بوفه نیمه‌شب + کد تخفیف MIDNIGHT
+           ============================================================================ */
+        const seatModal = document.getElementById('seat-modal');
+        const seatError = document.getElementById('seat-error');
+
+        function openSeatModal(movieId) {
+            SFX.playTap();
+            activeMovie = MOVIES.find(m => m.id === movieId) || MOVIES[0];
+            selectedSeats = [];
+            concessionQty = { popcorn: 0, coffee: 0, poster: 0 };
+            promoApplied = false;
+
+            document.getElementById('promo-input').value = '';
+            document.getElementById('promo-feedback').classList.add('hidden');
+            seatError.classList.add('hidden');
+
+            const thumb = document.getElementById('seat-movie-thumb');
+            thumb.style.display = 'block';
+            thumb.src = activeMovie.poster;
+            document.getElementById('seat-movie-title').textContent = activeMovie.titleFa;
+            document.getElementById('seat-movie-meta').textContent = `${activeMovie.director} • ${activeMovie.hall} • ${formatToman(activeMovie.price)}`;
+            document.getElementById('seat-movie-time').textContent = activeMovie.showtime;
+
+            renderSeatMap();
+            renderConcessions();
+            updateTotals();
+
+            seatModal.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSeatModal() {
+            SFX.playTap();
+            seatModal.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+
+        function renderSeatMap() {
+            const grid = document.getElementById('seat-grid');
+            const booked = getBookedSeatsForMovie(activeMovie);
+            const rows = ['A', 'B', 'C', 'D', 'E'];
+            grid.innerHTML = '';
+
+            rows.forEach(row => {
+                for (let num = 1; num <= 8; num++) {
+                    const code = `${row}${num}`;
+                    const isBooked = booked.includes(code);
+                    const isSelected = selectedSeats.includes(code);
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = code;
+                    btn.disabled = isBooked;
+                    btn.className = `h-9 sm:h-10 rounded-xl font-mono text-[11px] transition-all ${
+                        isBooked
+                            ? 'bg-[var(--text-muted)]/20 text-muted/40 cursor-not-allowed'
+                            : isSelected
+                                ? 'bg-accent text-white font-bold scale-105 shadow-md cursor-pointer'
+                                : 'bg-page border border-soft text-main hover:border-[var(--accent)] cursor-pointer'
+                    }`;
+
+                    if (!isBooked) {
+                        btn.addEventListener('click', () => {
+                            seatError.classList.add('hidden');
+                            if (selectedSeats.includes(code)) {
+                                selectedSeats = selectedSeats.filter(s => s !== code);
+                                SFX.playDeselect();
+                            } else if (selectedSeats.length < 6) {
+                                selectedSeats.push(code);
+                                SFX.playTap();
+                            } else {
+                                seatError.textContent = 'حداکثر ۶ صندلی در هر رزرو قابل انتخاب است.';
+                                seatError.classList.remove('hidden');
+                                SFX.playDeselect();
+                            }
+                            renderSeatMap();
+                            updateTotals();
+                        });
+                    }
+                    grid.appendChild(btn);
+                }
+            });
+        }
+
+        function renderConcessions() {
+            const list = document.getElementById('concessions-list');
+            list.innerHTML = CONCESSIONS.map(item => {
+                const qty = concessionQty[item.id] || 0;
+                return `
+                    <div class="flex items-center justify-between gap-3 rounded-2xl bg-card border border-soft px-3.5 py-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-lg">${item.icon}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-main truncate">${item.name}</div>
+                                <div class="text-[11px] text-muted">${formatToman(item.price)}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="changeConcession('${item.id}', -1)"
+                                class="spring-btn w-7 h-7 rounded-full bg-page border border-soft text-main hover:border-[var(--accent)] font-mono text-sm flex items-center justify-center cursor-pointer">-</button>
+                            <span class="font-mono text-xs font-bold text-main w-5 text-center">${toPersianDigits(qty)}</span>
+                            <button type="button" onclick="changeConcession('${item.id}', 1)"
+                                class="spring-btn w-7 h-7 rounded-full bg-accent text-white font-mono text-sm flex items-center justify-center cursor-pointer">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function changeConcession(id, delta) {
+            const next = Math.max(0, Math.min(5, (concessionQty[id] || 0) + delta));
+            if (next !== concessionQty[id]) {
+                concessionQty[id] = next;
+                if (delta > 0) SFX.playTap(); else SFX.playDeselect();
+                renderConcessions();
+                updateTotals();
+            }
+        }
+
+        function applyPromoCode() {
+            const val = document.getElementById('promo-input').value.trim().toUpperCase();
+            const fb = document.getElementById('promo-feedback');
+            fb.classList.remove('hidden', 'text-emerald-400', 'text-accent');
+
+            if (val === 'MIDNIGHT') {
+                promoApplied = true;
+                fb.textContent = 'کد تخفیف ۲۰٪ با موفقیت اعمال شد ✓';
+                fb.classList.add('text-emerald-400');
+                SFX.playChime();
+            } else {
+                promoApplied = false;
+                fb.textContent = 'کد تخفیف معتبر نیست (کد آزمایشی: MIDNIGHT)';
+                fb.classList.add('text-accent');
+                SFX.playDeselect();
+            }
+            updateTotals();
+        }
+
+        function calculatePricing() {
+            const seatsTotal = selectedSeats.length * (activeMovie ? activeMovie.price : 0);
+            const concessionsTotal = CONCESSIONS.reduce((sum, item) => sum + (concessionQty[item.id] || 0) * item.price, 0);
+            const subtotal = seatsTotal + concessionsTotal;
+            const discount = promoApplied ? Math.round(subtotal * 0.2) : 0;
+            const finalTotal = Math.max(0, subtotal - discount);
+            return { seatsTotal, concessionsTotal, subtotal, discount, finalTotal };
+        }
+
+        function updateTotals() {
+            const { subtotal, discount, finalTotal } = calculatePricing();
+            document.getElementById('selected-seats-text').textContent = selectedSeats.length ? selectedSeats.join(', ') : '—';
+            document.getElementById('subtotal-text').textContent = subtotal ? `جمع کل: ${formatToman(subtotal)}` : '';
+
+            const discRow = document.getElementById('discount-row');
+            if (promoApplied && discount > 0) {
+                discRow.classList.remove('hidden');
+                document.getElementById('discount-amount').textContent = `- ${formatToman(discount)}`;
+            } else {
+                discRow.classList.add('hidden');
+            }
+
+            document.getElementById('selected-total-price').textContent = formatToman(finalTotal);
+        }
+
+        function confirmBooking() {
+            const guestName = document.getElementById('guest-name-input').value.trim();
+            if (!selectedSeats.length) {
+                seatError.textContent = 'لطفاً حداقل یک صندلی آزاد را انتخاب کنید.';
+                seatError.classList.remove('hidden');
+                SFX.playDeselect();
+                return;
+            }
+            if (!guestName) {
+                seatError.textContent = 'لطفاً نام و نام خانوادگی خود را وارد کنید.';
+                seatError.classList.remove('hidden');
+                SFX.playDeselect();
+                return;
+            }
+
+            const { finalTotal, discount } = calculatePricing();
+            const orderedConcessions = CONCESSIONS
+                .filter(c => (concessionQty[c.id] || 0) > 0)
+                .map(c => ({ name: c.name, qty: concessionQty[c.id] }));
+
+            const ticket = {
+                serial: 'SKN-' + Math.floor(10000 + Math.random() * 90000),
+                movieId: activeMovie.id,
+                titleFa: activeMovie.titleFa,
+                titleEn: activeMovie.titleEn,
+                showtime: activeMovie.showtime,
+                hall: activeMovie.hall,
+                guestName,
+                seats: [...selectedSeats].sort(),
+                concessions: orderedConcessions,
+                promoUsed: promoApplied,
+                discountAmount: discount,
+                totalPrice: finalTotal,
+                createdAt: new Date().toLocaleDateString('fa-IR')
+            };
+
+            savedTickets.unshift(ticket);
+            persistTickets();
+            SFX.playStamp();
+
+            seatModal.classList.remove('is-open');
+            openTicketViewer(ticket);
+        }
+
+        /* ============================================================================
+           ۱۰. بلیط سه‌بعدی و دانلود PNG (استاندارد + استوری ۹:۱۶)
+           ============================================================================ */
+        const ticketModal = document.getElementById('ticket-modal');
+        const ticketCard = document.getElementById('ticket-3d-card');
+        const ticketSheen = document.getElementById('ticket-sheen');
+
+        function formatConcessionsText(concessions) {
+            if (!concessions || !concessions.length) return '';
+            return concessions.map(c => `${toPersianDigits(c.qty)}× ${c.name}`).join(' • ');
+        }
+
+        function openTicketViewer(ticket) {
+            document.getElementById('tv-title-fa').textContent = ticket.titleFa;
+            document.getElementById('tv-title-en').textContent = ticket.titleEn;
+            document.getElementById('tv-guest').textContent = ticket.guestName;
+            document.getElementById('tv-time').textContent = ticket.showtime;
+            document.getElementById('tv-hall').textContent = ticket.hall;
+            document.getElementById('tv-seats').textContent = ticket.seats.join(', ');
+            document.getElementById('tv-serial').textContent = ticket.serial;
+            document.getElementById('tv-price').textContent = formatToman(ticket.totalPrice);
+
+            const promoBadge = document.getElementById('tv-promo-badge');
+            promoBadge.classList.toggle('hidden', !ticket.promoUsed);
+
+            const concWrap = document.getElementById('tv-concessions-wrap');
+            const concText = formatConcessionsText(ticket.concessions);
+            if (concText) {
+                concWrap.classList.remove('hidden');
+                document.getElementById('tv-concessions').textContent = concText;
+            } else {
+                concWrap.classList.add('hidden');
+            }
+
+            document.getElementById('download-toast').classList.add('hidden');
+            document.getElementById('btn-download-png').onclick = () => downloadTicketPNG(ticket, false);
+            document.getElementById('btn-download-story').onclick = () => downloadTicketPNG(ticket, true);
+
+            ticketModal.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeTicketModal() {
+            SFX.playTap();
+            ticketModal.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+
+        // افکت سه‌بعدی و برق کاغذ
+        function applyTilt(clientX, clientY) {
+            const rect = ticketCard.getBoundingClientRect();
+            const x = (clientX - rect.left) / rect.width;
+            const y = (clientY - rect.top) / rect.height;
+            const rotateY = (x - 0.5) * 22;
+            const rotateX = (0.5 - y) * 22;
+
+            ticketCard.classList.remove('is-resetting');
+            ticketCard.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+            ticketSheen.style.opacity = '1';
+            ticketSheen.style.background = `radial-gradient(circle at ${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.08) 40%, transparent 72%)`;
+        }
+
+        function resetTilt() {
+            ticketCard.classList.add('is-resetting');
+            ticketCard.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+            ticketSheen.style.opacity = '0';
+        }
+
+        ticketCard.addEventListener('mousemove', e => applyTilt(e.clientX, e.clientY));
+        ticketCard.addEventListener('mouseleave', resetTilt);
+        ticketCard.addEventListener('touchmove', e => {
+            if (e.touches && e.touches[0]) applyTilt(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        ticketCard.addEventListener('touchend', resetTilt);
+
+        // تابع کمکی رسم کارت بلیط وینتیج در هر مختصاتی روی Canvas
+        function drawVintageTicketCard(ctx, ticket, x, y, tw, th) {
+            const r = 42;
+            const notchY = y + th * 0.69;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + tw - r, y);
+            ctx.quadraticCurveTo(x + tw, y, x + tw, y + r);
+            ctx.lineTo(x + tw, notchY - 24);
+            ctx.arc(x + tw, notchY, 24, -Math.PI / 2, Math.PI / 2, true);
+            ctx.lineTo(x + tw, y + th - r);
+            ctx.quadraticCurveTo(x + tw, y + th, x + tw - r, y + th);
+            ctx.lineTo(x + r, y + th);
+            ctx.quadraticCurveTo(x, y + th, x, y + th - r);
+            ctx.lineTo(x, notchY + 24);
+            ctx.arc(x, notchY, 24, Math.PI / 2, -Math.PI / 2, true);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+
+            ctx.fillStyle = '#F5F1E8';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(23, 23, 26, 0.14)';
+            ctx.stroke();
+            ctx.restore();
+
+            // کادر ظریف داخلی
+            ctx.strokeStyle = 'rgba(23, 23, 26, 0.09)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 26, y + 26, tw - 52, th - 52);
+
+            // هدر برند
+            ctx.fillStyle = '#E05A47';
+            ctx.beginPath();
+            ctx.arc(x + tw - 56, y + 76, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#17171A';
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+            ctx.font = '900 40px Vazirmatn, sans-serif';
+            ctx.fillText('سکانس', x + tw - 78, y + 90);
+
+            ctx.direction = 'ltr';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#6E6A62';
+            ctx.font = '700 18px "JetBrains Mono", monospace';
+            ctx.fillText('SEKANS MIDNIGHT CLUB', x + 52, y + 84);
+
+            // خط جداکننده
+            ctx.strokeStyle = 'rgba(23, 23, 26, 0.14)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x + 52, y + 124);
+            ctx.lineTo(x + tw - 52, y + 124);
+            ctx.stroke();
+
+            // عنوان فیلم
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#17171A';
+            ctx.font = '900 48px Vazirmatn, sans-serif';
+            ctx.fillText(ticket.titleFa, x + tw - 52, y + 210);
+
+            ctx.direction = 'ltr';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#6E6A62';
+            ctx.font = '500 22px "JetBrains Mono", monospace';
+            ctx.fillText(ticket.titleEn, x + tw - 52, y + 252);
+
+            // نام مهمان
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#6E6A62';
+            ctx.font = '500 20px Vazirmatn, sans-serif';
+            ctx.fillText('مهمان ویژه:', x + tw - 52, y + 320);
+
+            ctx.fillStyle = '#17171A';
+            ctx.font = '800 30px Vazirmatn, sans-serif';
+            ctx.fillText(ticket.guestName, x + tw - 52, y + 364);
+
+            // بج تخفیف در صورت استفاده
+            if (ticket.promoUsed) {
+                ctx.direction = 'ltr';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#E05A47';
+                ctx.font = '700 18px "JetBrains Mono", monospace';
+                ctx.fillText('-20% MIDNIGHT', x + 52, y + 362);
+            }
+
+            // جزئیات سانس
+            const infoY = y + 455;
+            const colW = (tw - 104) / 3;
+            const cols = [
+                { label: 'ساعت اکران', val: ticket.showtime, mono: true, accent: false },
+                { label: 'سالن نمایش', val: ticket.hall, mono: false, accent: false },
+                { label: 'صندلی‌ها', val: ticket.seats.join(', '), mono: true, accent: true }
+            ];
+
+            cols.forEach((col, i) => {
+                const cx = x + tw - 52 - i * colW;
+                ctx.direction = 'rtl';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#6E6A62';
+                ctx.font = '500 18px Vazirmatn, sans-serif';
+                ctx.fillText(col.label, cx, infoY);
+
+                ctx.fillStyle = col.accent ? '#E05A47' : '#17171A';
+                ctx.direction = col.mono ? 'ltr' : 'rtl';
+                ctx.textAlign = 'right';
+                ctx.font = col.mono ? '700 27px "JetBrains Mono", monospace' : '800 27px Vazirmatn, sans-serif';
+                ctx.fillText(col.val, cx, infoY + 42);
+            });
+
+            // بوفه نیمه‌شب روی بلیط
+            const concText = formatConcessionsText(ticket.concessions);
+            if (concText) {
+                ctx.direction = 'rtl';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#6E6A62';
+                ctx.font = '500 18px Vazirmatn, sans-serif';
+                ctx.fillText('سفارش بوفه:', x + tw - 52, y + 575);
+
+                ctx.fillStyle = '#17171A';
+                ctx.font = '700 21px Vazirmatn, sans-serif';
+                ctx.fillText(concText, x + tw - 52, y + 610);
+            }
+
+            // مُهر دایره‌ای تایید
+            ctx.save();
+            ctx.translate(x + 150, y + 685);
+            ctx.rotate(-0.18);
+            ctx.strokeStyle = 'rgba(224, 90, 71, 0.85)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, 0, 64, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 55, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#E05A47';
+            ctx.textAlign = 'center';
+            ctx.direction = 'rtl';
+            ctx.font = '900 22px Vazirmatn, sans-serif';
+            ctx.fillText('تایید شد', 0, -4);
+            ctx.direction = 'ltr';
+            ctx.font = '700 12px "JetBrains Mono", monospace';
+            ctx.fillText('SEKANS CLUB', 0, 20);
+            ctx.restore();
+
+            // خط نقطه‌چین پرفراژ
+            ctx.save();
+            ctx.setLineDash([12, 12]);
+            ctx.strokeStyle = 'rgba(23, 23, 26, 0.25)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x + 36, notchY);
+            ctx.lineTo(x + tw - 36, notchY);
+            ctx.stroke();
+            ctx.restore();
+
+            // سریال و قیمت
+            ctx.direction = 'ltr';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#6E6A62';
+            ctx.font = '700 22px "JetBrains Mono", monospace';
+            ctx.fillText(ticket.serial, x + 52, notchY + 76);
+
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#17171A';
+            ctx.font = '800 26px Vazirmatn, sans-serif';
+            ctx.fillText(formatToman(ticket.totalPrice), x + tw - 52, notchY + 76);
+
+            // بارکد وکتور
+            const barStartX = x + 52;
+            const barWidth = tw - 104;
+            const barY = notchY + 112;
+            const barH = 98;
+            let cursorX = barStartX;
+            const pattern = [4, 3, 8, 4, 2, 6, 4, 3, 10, 4, 2, 4, 6, 3, 4, 8, 2, 5];
+            let pIdx = 0;
+            ctx.fillStyle = '#17171A';
+            while (cursorX < barStartX + barWidth - 8) {
+                const w = pattern[pIdx % pattern.length];
+                const gap = pattern[(pIdx + 3) % pattern.length] + 2;
+                ctx.fillRect(cursorX, barY, w, barH);
+                cursorX += w + gap;
+                pIdx++;
+            }
+
+            // فوتر بلیط
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#6E6A62';
+            ctx.font = '400 17px Vazirmatn, sans-serif';
+            ctx.fillText('تهران، کوچه سینما، پلاک ۲۴ • لطفاً ۱۵ دقیقه پیش از اکران در سالن حضور داشته باشید', x + tw / 2, y + th - 42);
+        }
+
+        async function downloadTicketPNG(ticket, isStory) {
+            SFX.playTap();
+            try {
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+            } catch {}
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            if (!isStory) {
+                // نسخه استاندارد بلیط (900x1280)
+                canvas.width = 900;
+                canvas.height = 1280;
+                ctx.fillStyle = '#111113';
+                ctx.fillRect(0, 0, 900, 1280);
+                drawVintageTicketCard(ctx, ticket, 60, 60, 780, 1160);
+            } else {
+                // نسخه اختصاصی استوری اینستاگرام ۹:۱۶ (1080x1920)
+                canvas.width = 1080;
+                canvas.height = 1920;
+
+                // پس‌زمینه سینمایی تیره با گرادیان گرم بسیار ملایم
+                const bgGrad = ctx.createLinearGradient(0, 0, 0, 1920);
+                bgGrad.addColorStop(0, '#141316');
+                bgGrad.addColorStop(0.5, '#1B1616');
+                bgGrad.addColorStop(1, '#0F0F11');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, 1080, 1920);
+
+                // کادر سینمایی ظریف دور استوری
+                ctx.strokeStyle = 'rgba(244, 241, 234, 0.12)';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(48, 48, 984, 1824);
+
+                // هدر بالای استوری
+                ctx.fillStyle = '#E05A47';
+                ctx.beginPath();
+                ctx.arc(540, 155, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.direction = 'rtl';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#D4A373';
+                ctx.font = '700 32px Vazirmatn, sans-serif';
+                ctx.fillText('امشب در باشگاه سکانس', 540, 225);
+
+                ctx.fillStyle = '#F4F1EA';
+                ctx.font = '900 62px Vazirmatn, sans-serif';
+                ctx.fillText(ticket.titleFa, 540, 315);
+
+                ctx.direction = 'ltr';
+                ctx.fillStyle = '#9D9991';
+                ctx.font = '500 24px "JetBrains Mono", monospace';
+                ctx.fillText(`${ticket.titleEn}  •  ${ticket.showtime}`, 540, 365);
+
+                // رسم بلیط وینتیج در مرکز استوری
+                drawVintageTicketCard(ctx, ticket, 150, 440, 780, 1160);
+
+                // فوتر پایین استوری
+                ctx.direction = 'rtl';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#9D9991';
+                ctx.font = '500 26px Vazirmatn, sans-serif';
+                ctx.fillText('سینما، وقتی شهر آرام می‌گیرد.', 540, 1715);
+
+                ctx.direction = 'ltr';
+                ctx.fillStyle = '#E05A47';
+                ctx.font = '700 22px "JetBrains Mono", monospace';
+                ctx.fillText('@SEKANS.CLUB  //  TEHRAN', 540, 1775);
+            }
+
+            const link = document.createElement('a');
+            link.download = isStory
+                ? `sekans-story-${ticket.serial}.png`
+                : `sekans-ticket-${ticket.serial}.png`;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            const toast = document.getElementById('download-toast');
+            if (toast) {
+                toast.textContent = isStory
+                    ? 'نسخه استوری اینستاگرام (۹:۱۶) ذخیره شد ✓'
+                    : 'تصویر بلیط با کیفیت بالا ذخیره شد ✓';
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 3200);
+            }
+        }
+
+        /* ============================================================================
+           ۱۱. کشو / مودال «بلیط‌های من»
+           ============================================================================ */
+        const myTicketsModal = document.getElementById('my-tickets-modal');
+
+        function openMyTicketsDrawer() {
+            SFX.playTap();
+            renderMyTicketsList();
+            myTicketsModal.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMyTicketsDrawer() {
+            SFX.playTap();
+            myTicketsModal.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+
+        function cancelTicket(serial) {
+            SFX.playDeselect();
+            savedTickets = savedTickets.filter(t => t.serial !== serial);
+            persistTickets();
+            renderMyTicketsList();
+        }
+
+        function renderMyTicketsList() {
+            const container = document.getElementById('my-tickets-list');
+            if (!savedTickets.length) {
+                container.innerHTML = `
+                    <div class="rounded-[24px] bg-page border border-soft p-8 text-center space-y-3">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-accent-soft text-accent flex items-center justify-center text-2xl">🎟️</div>
+                        <h4 class="text-base font-bold text-main">هنوز بلیطی رزرو نکردی!</h4>
+                        <p class="text-xs text-muted max-w-xs mx-auto">از جدول اکران‌های نیمه‌شب یا بخش پیشنهاد امشب فیلمت رو انتخاب کن و صندلیت رو بردار.</p>
+                        <button type="button" onclick="closeMyTicketsDrawer(); document.getElementById('lineup').scrollIntoView({behavior:'smooth'});"
+                            class="spring-btn mt-2 rounded-full bg-accent text-white text-xs font-bold px-5 py-2.5 cursor-pointer">
+                            دیدن اکران‌ها
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = savedTickets.map((t, idx) => {
+                const conc = formatConcessionsText(t.concessions);
+                return `
+                    <div class="rounded-[24px] bg-page border border-soft p-4 sm:p-5 space-y-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-mono text-[11px] font-bold text-accent" dir="ltr">${t.serial}</span>
+                                    <span class="text-[11px] text-muted">• ${t.hall}</span>
+                                    ${t.promoUsed ? '<span class="rounded-full bg-accent-soft text-accent font-mono text-[10px] font-bold px-2 py-0.5" dir="ltr">-20%</span>' : ''}
+                                </div>
+                                <h4 class="text-base sm:text-lg font-black text-main">${t.titleFa}</h4>
+                                <p class="text-xs text-muted mt-0.5">مهمان: ${t.guestName} • ساعت ${t.showtime}</p>
+                                ${conc ? `<p class="text-[11px] text-muted mt-1">بوفه: ${conc}</p>` : ''}
+                            </div>
+                            <div class="text-left shrink-0">
+                                <div class="font-mono text-xs font-bold text-main bg-card border border-soft rounded-full px-3 py-1" dir="ltr">${t.seats.join(', ')}</div>
+                                <div class="text-[11px] text-muted mt-1.5">${formatToman(t.totalPrice)}</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-soft">
+                            <button type="button" onclick="openSavedTicket3D(${idx})"
+                                class="spring-btn flex-1 rounded-full bg-accent text-white text-xs font-bold py-2.5 px-3 cursor-pointer">
+                                بلیط سه‌بعدی
+                            </button>
+                            <button type="button" onclick="downloadTicketPNG(savedTickets[${idx}], true)"
+                                class="spring-btn rounded-full bg-card border border-soft text-main hover:border-[var(--gold)] text-xs font-semibold py-2.5 px-3.5 cursor-pointer">
+                                استوری ۹:۱۶
+                            </button>
+                            <button type="button" onclick="cancelTicket('${t.serial}')"
+                                class="spring-btn rounded-full bg-card border border-soft text-muted hover:text-accent hover:border-[var(--accent)] text-xs font-semibold py-2.5 px-3.5 cursor-pointer">
+                                لغو رزرو
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openSavedTicket3D(idx) {
+            const ticket = savedTickets[idx];
+            if (!ticket) return;
+            SFX.playTap();
+            myTicketsModal.classList.remove('is-open');
+            openTicketViewer(ticket);
+        }
+
+        /* ============================================================================
+           ۱۲. انیمیشن اسکرول و راه‌اندازی اولیه
+           ============================================================================ */
+        function initScrollReveal() {
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('is-visible');
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal-up').forEach(el => observer.observe(el));
+        }
+
+        window.addEventListener('load', () => {
+            const savedTheme = localStorage.getItem('sekans_theme') || 'dark';
+            applyTheme(savedTheme);
+            syncSoundUI();
+
+            loadTickets();
+            updateTicketsBadge();
+            renderMoviesGrid();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+
+            const bar = document.getElementById('preloader-bar');
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => bar.style.width = '100%', 80);
+            setTimeout(() => {
+                preloader.classList.add('is-done');
+                initScrollReveal();
+            }, 850);
+        });
+    </script>
+</body>
+</html>
+```
